@@ -29,7 +29,26 @@ cd focus-guard
 When macOS asks, allow **Focus Guard** under System Settings → Privacy & Security → Accessibility. Without it, macOS 14+
 often ignores a background app's request to bring another app forward.
 
-Just try it, without the login item: `./build.sh && open "Focus Guard.app"`. Remove the login item: `./install-login.sh --remove`.
+Just try it, without the login item: `./build.sh && open "Focus Guard.app"`. Remove the login item: `./install-login.sh --remove`. `build.sh` also builds the quiet-launch library.
+
+## quiet-launch: stop an app taking focus at all
+
+Focus Guard reacts after a window has taken focus, so you can still see a flash. `quiet-launch.sh` stops it happening:
+
+```bash
+./quiet-launch.sh /Applications/Godot.app/Contents/MacOS/Godot --path game …
+```
+
+It injects a small library (`quiet-launch/QuietLaunch.m`) into the app. The library turns AppKit's activate,
+make-key and order-front-and-focus calls into no-ops, and gives the app no Dock icon. Windows stay nearly transparent
+(alpha 0.01) and let clicks through, but they still render, so screenshots taken from inside the app are unchanged.
+`QUIET_LAUNCH_VISIBLE=1` keeps them opaque.
+
+- Works only on apps that allow `DYLD_` variables: unsigned or ad-hoc builds (Electron from `node_modules`), or
+  apps with the `allow-dyld-environment-variables` entitlement (official Godot 4 builds have it). Check with
+  `codesign -d --entitlements - <App>.app`.
+- Run the binary directly, not through `open`, which drops the variable.
+- Tested on Godot 4.4.1: across six screenshot runs the frontmost app never changed, and the shots were identical.
 
 ## Use
 

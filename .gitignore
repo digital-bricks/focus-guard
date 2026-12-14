@@ -1,2 +1,3 @@
 Focus Guard.app/
 .DS_Store
+quiet-launch/*.dylib

@@ -20,3 +20,6 @@ cat > "$APP/Contents/Info.plist" <<EOF
 EOF
 codesign --force --sign - "$APP"
 echo "built $PWD/$APP"
+clang -dynamiclib -O2 -fobjc-arc -arch arm64 -arch x86_64 -framework AppKit -o quiet-launch/libQuietLaunch.dylib quiet-launch/QuietLaunch.m
+codesign --force --sign - quiet-launch/libQuietLaunch.dylib
+echo "built $PWD/quiet-launch/libQuietLaunch.dylib"
